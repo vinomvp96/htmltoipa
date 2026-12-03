@@ -14,10 +14,19 @@ jobs:
           mkdir -p Payload/WebAppTemplate.app/www
           echo "<h1>Template</h1>" > Payload/WebAppTemplate.app/www/index.html
 
+          SWIFT_FILE="ios-template/AppDelegate.swift"
+          if [ ! -f "$SWIFT_FILE" ] && [ -f "AppDelegate.swift" ]; then
+            SWIFT_FILE="AppDelegate.swift"
+          fi
+          if [ ! -f "$SWIFT_FILE" ]; then
+            echo "ERROR: AppDelegate.swift not found! Make sure ios-template/AppDelegate.swift exists in the repo."
+            exit 1
+          fi
+
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          swiftc -sdk "$SDK_PATH" -target arm64-apple-ios13.0 \
+          swiftc -parse-as-library -sdk "$SDK_PATH" -target arm64-apple-ios13.0 \
             -framework UIKit -framework WebKit \
-            ios-template/AppDelegate.swift \
+            "$SWIFT_FILE" \
             -o Payload/WebAppTemplate.app/WebAppTemplate
 
           cat << 'EOF' > Payload/WebAppTemplate.app/Info.plist
